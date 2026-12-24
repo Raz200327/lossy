@@ -52,7 +52,7 @@ pip install lossy-tracker
 
 export LOSSY_URL="https://runs.example.com"
 # Bash example. Set LOSSY_API_KEY through your secret manager for automated jobs.
-export LOSSY_API_KEY = API Key you set on the project section
+export LOSSY_API_KEY = #API Key you set on the website
 python examples/quickstart.py
 ```
 
