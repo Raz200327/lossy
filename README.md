@@ -46,15 +46,13 @@ To replace a rotated tunnel token, run `sh start.sh --tunnel https://runs.exampl
 
 Install the client on each training machine with Python 3.10 or newer. Use either the source folder or the wheel in `dist/`. The only direct SDK dependency is `httpx`.
 
+
 ```sh
-python -m pip install ./client
-# Alternatively, copy the wheel to the training machine and install it there.
-# python -m pip install ./dist/lossy_tracker-1.0.0-py3-none-any.whl
+pip install lossy-tracker
 
 export LOSSY_URL="https://runs.example.com"
 # Bash example. Set LOSSY_API_KEY through your secret manager for automated jobs.
-read -rs -p "lossy API key: " LOSSY_API_KEY
-export LOSSY_API_KEY
+export LOSSY_API_KEY = API Key you set on the project section
 python examples/quickstart.py
 ```
 
