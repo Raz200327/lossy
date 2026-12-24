@@ -1,0 +1,53 @@
+name: lossy
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 scripts/setup.py first}
+      POSTGRES_DB: ${LOSSY_DATABASE:-lossy}
+      APP_DB_ROLE: ${LOSSY_DB_ROLE:-lossy}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Missing app password}
+    networks: [database]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/01-lossy.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  app:
+    build:
+      context: .
+      target: production
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${LOSSY_DB_ROLE:-lossy}:${APP_DB_PASSWORD}@db:5432/${LOSSY_DATABASE:-lossy}
+      PUBLIC_URL: ${PUBLIC_URL:?Missing public URL}
+      SIGNUP_CODE: ${SIGNUP_CODE:?Missing signup code}
+      WEIGHT_QUOTA_GIB: ${WEIGHT_QUOTA_GIB:-50}
+      NTFY_URL: ${NTFY_URL:-}
+    volumes:
+      - checkpoints:/data
+    networks: [database, edge]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      start_period: 8s
+      timeout: 5s
+      retries: 5
+volumes:
+  postgres_data:
+  checkpoints:
+networks:
+  database:
+    internal: true
+  edge:

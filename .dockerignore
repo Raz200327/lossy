@@ -1,0 +1,17 @@
+**
+!requirements.txt
+!server/
+!server/**
+!client/
+!client/pyproject.toml
+!client/README.md
+!client/lossy_tracker/
+!client/lossy_tracker/*.py
+!tests/
+!tests/*.py
+**/__pycache__/
+**/*.pyc
+
+**/build/
+**/*.egg-info/
+**/.pytest_cache/
